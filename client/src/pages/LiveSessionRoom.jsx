@@ -28,10 +28,30 @@ import socket from '../services/socket';
 import ScreenShareControls from '../components/ScreenShareControls';
 import '@livekit/components-styles';
 
+function AutoMediaPublisher() {
+  const room = useRoomContext();
+  useEffect(() => {
+    let cancelled = false;
+    const enable = async () => {
+      try {
+        await room?.localParticipant?.setCameraEnabled(true);
+        await room?.localParticipant?.setMicrophoneEnabled(true);
+      } catch (e) {
+        // ignore
+      }
+    };
+    if (room) enable();
+    return () => { cancelled = true; };
+  }, [room]);
+  return null;
+}
+
 const LiveSessionRoom = () => {
   const { roomName } = useParams();
   const navigate = useNavigate();
   const [token, setToken] = useState('');
+  const [serverUrl, setServerUrl] = useState('');
+
   const [userRole, setUserRole] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -105,6 +125,7 @@ const LiveSessionRoom = () => {
         const data = await response.json();
         setToken(data.token);
         setUserRole(data.role);
+        if (data.serverUrl) setServerUrl(data.serverUrl);
       } else {
         throw new Error('Failed to get room token');
       }
@@ -343,15 +364,16 @@ const LiveSessionRoom = () => {
   return (
     <div className="h-screen bg-gray-900 relative">
       <LiveKitRoom
-        video={isInstructor}
-        audio={isInstructor}
+        video={true}
+        audio={true}
         token={token}
-        serverUrl={process.env.REACT_APP_LIVEKIT_URL || 'wss://skillsync-yhs0e6yq.livekit.cloud'}
+        serverUrl={serverUrl || (process.env.REACT_APP_LIVEKIT_URL || 'wss://skillsync-yhs0e6yq.livekit.cloud')}
         data-lk-theme="default"
         style={{ height: '100vh' }}
         onConnected={handleConnected}
         onDisconnected={handleDisconnected}
       >
+        <AutoMediaPublisher />
         {/* Main Video Conference */}
         <VideoConference
           chatMessageFormatter={(message, participant) =>

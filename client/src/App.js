@@ -157,7 +157,22 @@ function App() {
         <Route path="/live-sessions" element={<LiveSessionsDashboard />} />
         <Route path="/skills/:id" element={<SkillPage />} />
         <Route path="/live-session" element={<LiveSession />} />
-        <Route path="/instructor/create" element={<CreateLiveSession />} />
+        <Route
+          path="/instructor/create"
+          element={
+            <ProtectedRoute role="instructor">
+              <CreateLiveSession />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/create-live-session"
+          element={
+            <ProtectedRoute role="instructor">
+              <CreateLiveSession />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/student/join/:roomName/:username" element={<JoinLiveSession />} />
 
         <Route path="/join/:roomName/:username" element={<JoinLiveSession />} />

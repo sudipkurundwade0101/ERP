@@ -8,6 +8,10 @@ require('dotenv').config();
 const apiKey = process.env.LIVEKIT_API_KEY || 'testkey';
 const apiSecret = process.env.LIVEKIT_API_SECRET || 'testsecret';
 const livekitUrl = process.env.LIVEKIT_URL || 'http://localhost:7880';
+// client signaling URL must be ws(s)
+const clientWsUrl = livekitUrl.startsWith('http')
+  ? livekitUrl.replace(/^http/, 'ws')
+  : livekitUrl;
 
 const svc = new RoomServiceClient(livekitUrl, apiKey, apiSecret);
 
@@ -43,6 +47,17 @@ router.get('/join-room', auth, async(req, res) => {
     console.log("apiKey from env:", apiKey);
     console.log("apiSecret from env:", apiSecret);
     console.log("livekitUrl from env:", livekitUrl);
+    console.log("clientWsUrl computed:", clientWsUrl);
+
+    // Ensure room exists; if not, create it (idempotent for join flow)
+    try {
+      const rooms = await svc.listRooms([roomName]);
+      if (!rooms || rooms.length === 0) {
+        await svc.createRoom({ name: roomName });
+      }
+    } catch (roomErr) {
+      console.log('Room existence check/create error (non-fatal):', roomErr?.message);
+    }
 
     const token = new AccessToken(apiKey, apiSecret, {
       identity,
@@ -64,11 +79,11 @@ router.get('/join-room', auth, async(req, res) => {
         canUpdateOwnMetadata: true,
       });
     } else {
-      // Student permissions: Limited control
+      // Student permissions: allow publishing so camera works
       token.addGrant({
         roomJoin: true,
         room: roomName,
-        canPublish: false, // Students can't publish by default
+        canPublish: true,
         canSubscribe: true,
         canPublishData: true, // For chat and reactions
         canUpdateOwnMetadata: true,
@@ -77,9 +92,9 @@ router.get('/join-room', auth, async(req, res) => {
 
     const jwt = await token.toJwt();
 
-    console.log("Generated token:", jwt);
-    console.log("Server URL for client:", livekitUrl);
-    res.json({ token: jwt, role: userRole, serverUrl: livekitUrl });
+    console.log("Generated token length:", jwt?.length || 0);
+    console.log("Server URL for client:", clientWsUrl);
+    res.json({ token: jwt, role: userRole, serverUrl: clientWsUrl });
 
   } catch (err) {
     console.error("JWT generation error:", err.message);

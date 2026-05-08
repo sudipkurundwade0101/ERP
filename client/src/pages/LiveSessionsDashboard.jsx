@@ -83,8 +83,10 @@ const LiveSessionsDashboard = () => {
     }
   };
 
-  const handleJoinSession = (sessionId) => {
-    navigate(`/live-session/${sessionId}`);
+  const handleJoinSession = (session) => {
+    const room = session?.roomName || session?.room || '';
+    if (!room) return;
+    navigate(`/live-session/${room}`);
   };
 
   const handleDeleteSession = async (sessionId) => {
@@ -430,7 +432,7 @@ const LiveSessionsDashboard = () => {
                   <div className="mt-6">
                     {session.status === 'live' ? (
                       <button
-                        onClick={() => handleJoinSession(session._id)}
+                        onClick={() => handleJoinSession(session)}
                         className="w-full bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Play className="w-4 h-4" />
@@ -438,7 +440,7 @@ const LiveSessionsDashboard = () => {
                       </button>
                     ) : session.status === 'scheduled' ? (
                       <button
-                        onClick={() => handleJoinSession(session._id)}
+                        onClick={() => handleJoinSession(session)}
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Eye className="w-4 h-4" />
@@ -446,7 +448,7 @@ const LiveSessionsDashboard = () => {
                       </button>
                     ) : (
                       <button
-                        onClick={() => handleJoinSession(session._id)}
+                        onClick={() => handleJoinSession(session)}
                         className="w-full bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg text-sm transition-colors flex items-center justify-center gap-2"
                       >
                         <Eye className="w-4 h-4" />

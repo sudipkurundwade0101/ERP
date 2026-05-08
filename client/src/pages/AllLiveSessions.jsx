@@ -114,9 +114,15 @@ export default function AllLiveSessions() {
   });
 
   const handleJoinSession = (session) => {
-    if (session.status === 'live') {
+    const now = new Date();
+    const scheduled = new Date(session.scheduledAt || session.date || session.scheduledTime);
+    const graceMs = 5 * 60 * 1000; // 5 minutes grace window
+
+    const canJoin = session.status === 'live' || (scheduled && now.getTime() >= (scheduled.getTime() - graceMs));
+
+    if (canJoin) {
       navigate(`/live-session/${session.roomName}`);
-    } else if (session.status === 'scheduled') {
+    } else {
       alert('Session will be available at the scheduled time');
     }
   };

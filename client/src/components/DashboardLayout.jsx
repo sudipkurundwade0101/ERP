@@ -326,10 +326,8 @@ export default function DashboardLayout({ role, children }) {
             path: "/erp/reports",
             icon: (
               <lord-icon
-              src="https://cdn.lordicon.com/oqhqyeud.json"
+              src="https://cdn.lordicon.com/uvofdfal.json"
               trigger="hover"
-              stroke="bold"
-              colors="primary:#121331,secondary:#000000"
                 style={{ 
                   width: "24px", 
                   height: "24px",
@@ -595,9 +593,9 @@ export default function DashboardLayout({ role, children }) {
             label: "ERP Dashboard",
             path: roleHomePath,
             icon: (
-              <lord-icon
-                src="https://cdn.lordicon.com/ryqmtznf.json"
-                trigger="hover"
+               <lord-icon
+              src="https://cdn.lordicon.com/bimokqfw.json"
+              trigger="hover"
                 style={{ 
                   width: "24px", 
                   height: "24px",
@@ -721,8 +719,8 @@ export default function DashboardLayout({ role, children }) {
             path: "/erp/reports",
             icon: (
               <lord-icon
-                src="https://cdn.lordicon.com/ryqmtznf.json"
-                trigger="hover"
+              src="https://cdn.lordicon.com/uvofdfal.json"
+              trigger="hover"
                 style={{ 
                   width: "24px", 
                   height: "24px",

@@ -1,37 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 
 const CreateLiveSession = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [date, setDate] = useState('');
+  const [scheduledAt, setScheduledAt] = useState('');
   const [status, setStatus] = useState('');
   const [joinLink, setJoinLink] = useState(''); // ✅ Add this line
+  const [duration, setDuration] = useState(60);
+  const [courses, setCourses] = useState([]);
+  const [courseId, setCourseId] = useState('');
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const res = await fetch('http://localhost:4000/api/instructor/courses', {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          const list = data.courses || data || [];
+          setCourses(list);
+          if (list.length > 0) setCourseId(list[0]._id);
+        }
+      } catch (e) {}
+    };
+    fetchCourses();
+  }, []);
 
   const handleCreateSession = async () => {
     try {
-        const generatedLink = `http://localhost:4000/student/join/${title}/Alice`; // ✅ Define it first
+      const token = localStorage.getItem('token');
+      const res = await axios.post(
+        'http://localhost:4000/api/live-sessions',
+        {
+          title,
+          description,
+          scheduledAt,
+          courseId,
+          duration: Number(duration) || 60,
+        },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
 
-      // Save session to backend
-      await axios.post('http://localhost:4000/api/sessions', {
-        title,
-        description,
-        date,
-        instructor: 'Instructor A', // ✅ Add this (or get from auth)
-        link: generatedLink,         // ✅ Save join link to DB
-      });
-
-      // Create LiveKit room
-      await axios.post('http://localhost:5000/api/livekit/create-room', {
-        roomName: title,
-      });
-
-      setJoinLink(`http://localhost:4000/student/join/${title}/Alice`);
-      setStatus(`✅ Session and room "${title}" created successfully`);
+      const room = res?.data?.roomName || title;
+      setJoinLink(`http://localhost:3000/join/${room}/Alice`);
+      setStatus(`✅ Session "${title}" created successfully`);
 
       setTitle('');
       setDescription('');
-      setDate('');
+      setScheduledAt('');
+      setDuration(60);
     } catch (err) {
       console.error(err);
       setStatus('❌ Failed to create session or room');
@@ -55,11 +75,28 @@ const CreateLiveSession = () => {
         onChange={(e) => setDescription(e.target.value)}
         className="w-full p-2 mb-2 border rounded"
       />
-      <input
-        type="date"
-        value={date}
-        onChange={(e) => setDate(e.target.value)}
+      <select
+        value={courseId}
+        onChange={(e) => setCourseId(e.target.value)}
         className="w-full p-2 mb-2 border rounded"
+      >
+        {courses.map((c) => (
+          <option key={c._id} value={c._id}>{c.name || c.title}</option>
+        ))}
+      </select>
+      <input
+        type="datetime-local"
+        value={scheduledAt}
+        onChange={(e) => setScheduledAt(e.target.value)}
+        className="w-full p-2 mb-2 border rounded"
+      />
+      <input
+        type="number"
+        min="1"
+        value={duration}
+        onChange={(e) => setDuration(e.target.value)}
+        className="w-full p-2 mb-2 border rounded"
+        placeholder="Duration (minutes)"
       />
 
       <button
